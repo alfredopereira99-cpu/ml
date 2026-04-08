@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Generador ML Pro v6 · Con IA de Imágenes</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bl:#003087;--or:#FF6000;--yl:#FFD700;--gr:#2E7D32;--bg:#F0F4FA}
+body{font-family:'Nunito',sans-serif;background:var(--bg);min-height:100vh;display:flex;flex-direction:column;font-size:14px}
+
+header{background:linear-gradient(135deg,#001f5c,#003087,#004db3);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 16px rgba(0,48,135,.4)}
+.hlogo{display:flex;align-items:center;gap:10px}
+.hlogo h1{color:#fff;font-family:'Montserrat',sans-serif;font-size:17px;font-weight:900;letter-spacing:.03em}
+.hbadge{background:var(--or);color:#fff;font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px}
+.hright{color:rgba(255,255,255,.55);font-size:11px}
+
+.layout{display:grid;grid-template-columns:300px 1fr;height:calc(100vh - 58px)}
+
+/* SIDEBAR */
+.side{background:#fff;border-right:1px solid #dde6f5;padding:16px;display:flex;flex-direction:column;gap:11px;overflow-y:auto}
+.sec-label{font-size:10px;font-weight:800;color:var(--bl);text-transform:uppercase;letter-spacing:.08em;padding-bottom:4px;border-bottom:2px solid #e8edf5;margin-top:2px}
+.upzone{border:2px dashed #c8d4e8;border-radius:12px;padding:14px;text-align:center;cursor:pointer;background:#f7f9ff;transition:all .2s}
+.upzone:hover{border-color:var(--bl);background:#eef2ff}
+.upzone.ok{border-color:var(--gr);border-style:solid;background:#f0fff4}
+.upzone img{max-height:90px;max-width:100%;object-fit:contain;margin-bottom:6px;border-radius:6px;display:none}
+.upzone p{font-size:11px;color:#888;line-height:1.5}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:10px;font-weight:800;color:#444;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;justify-content:space-between}
+.field input,.field textarea,.field select{font-family:'Nunito',sans-serif;font-size:12px;padding:8px 10px;border:1.5px solid #dde6f5;border-radius:9px;background:#fafbff;color:#1a1a2e;resize:vertical;transition:border-color .15s}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--bl)}
+.field textarea{min-height:54px;line-height:1.5}
+.field select{cursor:pointer}
+.ai-btn{font-family:'Nunito',sans-serif;font-size:9px;font-weight:800;padding:2px 8px;border:1.5px solid var(--or);border-radius:20px;background:#fff;color:var(--or);cursor:pointer;transition:all .15s;white-space:nowrap}
+.ai-btn:hover{background:var(--or);color:#fff}
+.ai-btn.spin{opacity:.4;pointer-events:none}
+.ai-pill{font-size:11px;color:#555;background:#fff8f0;border-left:3px solid var(--or);padding:6px 9px;border-radius:0 7px 7px 0;margin-top:3px;display:none;line-height:1.5;font-style:italic}
+.ai-pill.show{display:block}
+.key-wrap{position:relative}
+.key-wrap input{padding-right:34px;font-size:11px}
+.key-eye{position:absolute;right:9px;top:50%;transform:translateY(-50%);cursor:pointer;color:#aaa;font-size:13px;user-select:none}
+.key-eye:hover{color:var(--bl)}
+
+/* CATEGORIA SELECTOR */
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cat-btn{border:1.5px solid #dde6f5;border-radius:9px;padding:7px 4px;text-align:center;cursor:pointer;background:#fafbff;transition:all .15s;font-size:10px;font-weight:700;color:#555;line-height:1.4}
+.cat-btn:hover{border-color:var(--bl);color:var(--bl);background:#eef2ff}
+.cat-btn.active{border-color:var(--bl);background:var(--bl);color:#fff}
+.cat-btn .cat-ico{font-size:18px;display:block;margin-bottom:2px}
+
+.st-bar{display:flex;align-items:center;gap:6px;min-height:18px}
+.st-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:#ddd}
+.st-txt{font-size:11px;font-weight:700}
+.prog-wrap{height:5px;background:#e8edf5;border-radius:3px;overflow:hidden;display:none}
+.prog-wrap.show{display:block}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--bl),var(--or));border-radius:3px;transition:width .4s ease}
+
+.btn-gen{width:100%;padding:12px;background:linear-gradient(135deg,#003087,#0044bb);color:#fff;border:none;border-radius:10px;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:900;cursor:pointer;letter-spacing:.04em;transition:all .15s;box-shadow:0 4px 16px rgba(0,48,135,.3)}
+.btn-gen:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(0,48,135,.4)}
+.btn-gen:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* MAIN */
+.main{padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.main-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.main-top h2{font-size:14px;font-weight:800;color:#1a1a2e}
+.btn-dl-all{font-size:12px;font-weight:700;padding:8px 15px;border:1.5px solid #dde6f5;border-radius:9px;background:#fff;color:var(--bl);cursor:pointer;transition:all .15s}
+.btn-dl-all:hover{background:var(--bl);color:#fff;border-color:var(--bl)}
+
+/* TABS */
+.tabs-row{display:flex;gap:6px;flex-wrap:wrap}
+.tab-btn{font-size:11px;font-weight:700;padding:6px 12px;border:1.5px solid #dde6f5;border-radius:20px;cursor:pointer;background:#fff;color:#555;transition:all .15s;white-space:nowrap}
+.tab-btn:hover{border-color:var(--bl);color:var(--bl)}
+.tab-btn.active{background:var(--bl);color:#fff;border-color:var(--bl)}
+
+/* SECTIONS */
+.section{display:none}
+.section.active{display:block}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{border:1.5px solid #e4ecf7;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.05);transition:all .18s}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(0,0,0,.1)}
+.card-canvas{width:100%;height:auto;display:block}
+.card-name{font-size:10px;font-weight:700;color:#666;text-align:center;padding:5px 8px;background:#f8faff;border-top:1px solid #f0f4f8}
+.card-dl{width:100%;font-size:11px;font-weight:800;padding:8px;text-align:center;color:var(--bl);cursor:pointer;background:#fff;border:none;border-top:1px solid #f0f4f8;font-family:'Nunito',sans-serif;transition:all .15s}
+.card-dl:hover{background:var(--bl);color:#fff}
+
+/* AI PHOTO CARDS */
+.ai-photo-card{border:1.5px solid #e4ecf7;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.05);transition:all .18s}
+.ai-photo-card:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(0,0,0,.1)}
+.ai-photo-card img{width:100%;height:auto;display:block}
+.ai-photo-card .card-name{background:#f0fff4;color:var(--gr)}
+.ai-photo-card .card-dl{background:#fff}
+.ai-photo-card .card-dl:hover{background:var(--gr);color:#fff}
+
+.ai-loading-card{border:1.5px solid #e4ecf7;border-radius:12px;overflow:hidden;background:#fff;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#aaa}
+.spinner{width:36px;height:36px;border:3px solid #e8edf5;border-top-color:var(--bl);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-loading-card p{font-size:12px;font-weight:600;color:#888;text-align:center;padding:0 16px}
+
+.empty-state{grid-column:1/-1;text-align:center;padding:60px 20px;color:#aaa}
+.empty-state .ico{font-size:48px;margin-bottom:12px;opacity:.4}
+.empty-state p{font-size:13px;line-height:2}
+
+/* INFO BOX */
+.info-box{background:linear-gradient(135deg,#eef2ff,#e8f5e9);border:1.5px solid #c8d8f0;border-radius:12px;padding:14px 16px;font-size:12px;color:#334;line-height:1.7}
+.info-box strong{color:var(--bl)}
+.info-box .step{display:flex;align-items:flex-start;gap:8px;margin-top:8px}
+.info-box .step-num{background:var(--bl);color:#fff;font-size:10px;font-weight:800;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+
+input[type=file]{display:none}
+@media(max-width:860px){.layout{grid-template-columns:1fr;grid-template-rows:auto 1fr}.side{max-height:55vh}.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hlogo">
+    <h1>🛒 Generador ML Pro</h1>
+    <span class="hbadge">v6 · IA DE IMÁGENES</span>
+  </div>
+  <div class="hright">Imágenes 1200×1200 · Ambientación inteligente · Listas para ML</div>
+</header>
+
+<div class="layout">
+  <!-- ─── SIDEBAR ─── -->
+  <div class="side">
+
+    <p class="sec-label">📷 Foto del producto</p>
+    <div class="upzone" id="upz" onclick="document.getElementById('fi').click()">
+      <img id="thumb"/>
+      <p id="utxt">Subí tu foto con fondo blanco<br><span style="font-size:10px;color:#bbb">PNG o JPG recomendado</span></p>
+      <input type="file" id="fi" accept="image/*" onchange="loadImg(event)"/>
+    </div>
+
+    <p class="sec-label">🏷️ Categoría del producto</p>
+    <div class="cat-grid" id="catGrid"></div>
+    <div class="field">
+      <label>O elegí ambientación manualmente</label>
+      <select id="selAmb" onchange="setManualAmb(this.value)">
+        <option value="">— Auto (según categoría) —</option>
+        <option value="cocina">🍳 Cocina moderna</option>
+        <option value="living">🛋️ Living / Sala de estar</option>
+        <option value="dormitorio">🛏️ Dormitorio / Habitación</option>
+        <option value="bano">🚿 Baño moderno</option>
+        <option value="oficina">💻 Oficina / Escritorio</option>
+        <option value="jardin">🌿 Jardín / Terraza</option>
+        <option value="infantil">🧸 Habitación infantil</option>
+        <option value="estudio">📚 Estudio / Biblioteca</option>
+        <option value="exterior">☀️ Exterior / Aire libre</option>
+        <option value="mesa">🍽️ Mesa / Comedor</option>
+      </select>
+    </div>
+
+    <p class="sec-label">📝 Datos del producto</p>
+    <div class="field">
+      <label>Nombre del producto</label>
+      <input id="fN" placeholder="Ej: Velador de madera nórdico"/>
+    </div>
+    <div class="field">
+      <label>Frase de venta <button class="ai-btn" id="bF" onclick="gAI('frase')">✦ IA</button></label>
+      <input id="fF" placeholder="Ej: Iluminá tu espacio con estilo"/>
+      <div class="ai-pill" id="pF"></div>
+    </div>
+    <div class="field">
+      <label>Beneficios (uno por línea) <button class="ai-btn" id="bB" onclick="gAI('bens')">✦ IA</button></label>
+      <textarea id="fB" placeholder="RESISTENTE: Soporta uso diario&#10;MODERNO: Diseño premium&#10;FÁCIL USO: Listo para instalar&#10;DURABLE: Larga vida útil"></textarea>
+      <div class="ai-pill" id="pB"></div>
+    </div>
+    <div class="field">
+      <label>Lugares de uso <button class="ai-btn" id="bL" onclick="gAI('lug')">✦ IA</button></label>
+      <textarea id="fL" placeholder="Living&#10;Dormitorio&#10;Escritorio&#10;Pasillo" style="min-height:48px"></textarea>
+      <div class="ai-pill" id="pL"></div>
+    </div>
+    <div class="field">
+      <label>Dimensiones</label>
+      <input id="fM" placeholder="Ej: 30cm x 15cm x 10cm"/>
+    </div>
+    <div class="field">
+      <label>Material</label>
+      <input id="fMat" placeholder="Ej: Madera de roble y metal"/>
+    </div>
+    <div class="field">
+      <label>Nombre de tu marca</label>
+      <input id="fT" placeholder="Ej: Hogar Moderno"/>
+    </div>
+
+    <p class="sec-label">🔑 API Keys</p>
+    <div class="field">
+      <label>Anthropic (botones ✦ IA)</label>
+      <div class="key-wrap">
+        <input id="fKey" type="password" placeholder="sk-ant-..."/>
+        <span class="key-eye" onclick="toggleKey('fKey',this)">👁</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>fal.ai <span style="color:var(--gr);font-size:9px">✓ Para fotos reales con IA</span></label>
+      <div class="key-wrap">
+        <input id="fFal" type="password" placeholder="Tu key de fal.ai"/>
+        <span class="key-eye" onclick="toggleKey('fFal',this)">👁</span>
+      </div>
+    </div>
+
+    <div class="prog-wrap" id="prog"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <div class="st-bar"><span class="st-dot" id="stDot"></span><span class="st-txt" id="stTxt">Listo para generar</span></div>
+    <button class="btn-gen" id="btnGen" onclick="generateAll()">⚡ GENERAR TODO</button>
+  </div>
+
+  <!-- ─── MAIN ─── -->
+  <div class="main">
+    <div class="main-top">
+      <h2 id="mTitle">Completá los datos y generá tus imágenes</h2>
+      <button class="btn-dl-all" onclick="dlAll()">⬇ Descargar todas</button>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs-row">
+      <button class="tab-btn active" onclick="showTab('ai')">🤖 Fotos con IA (fal.ai)</button>
+      <button class="tab-btn" onclick="showTab('inf')">📊 Infografías ML</button>
+    </div>
+
+    <!-- SECTION: AI PHOTOS -->
+    <div class="section active" id="sec-ai">
+      <div class="info-box" id="aiInfoBox">
+        <strong>📸 Fotos reales generadas con IA</strong>
+        <div class="step"><span class="step-num">1</span><span>Pegá tu key de <strong>fal.ai</strong> en el campo de la izquierda</span></div>
+        <div class="step"><span class="step-num">2</span><span>Subí tu foto con fondo blanco y elegí la categoría del producto</span></div>
+        <div class="step"><span class="step-num">3</span><span>Hacé clic en <strong>⚡ GENERAR TODO</strong> — la IA crea hasta <strong>5 fotos con ambientación real</strong></span></div>
+        <div class="step"><span class="step-num">4</span><span>Sobre cada foto generada se superpone el diseño ML profesional automáticamente</span></div>
+      </div>
+      <div class="grid" id="gridAI" style="margin-top:14px">
+        <div class="empty-state">
+          <div class="ico">🤖</div>
+          <p>Las fotos con IA aparecerán acá<br>Necesitás una key de <strong>fal.ai</strong></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION: INFOGRAFIAS -->
+    <div class="section" id="sec-inf">
+      <div class="grid" id="gridInf">
+        <div class="empty-state">
+          <div class="ico">🖼️</div>
+          <p>Las infografías aparecerán acá<br>Hacé clic en <strong>⚡ GENERAR TODO</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   CATEGORÍAS Y AMBIENTACIONES
+════════════════════════════════════════ */
+const CATS = [
+  {id:'cocina',   ico:'🍳', label:'Cocina',     prompts:{
+    scene:'modern bright kitchen with white marble countertop and natural light',
+    style:'minimalist Scandinavian kitchen',
+    use:'being used while cooking, surrounded by fresh ingredients',
+    context:'kitchen counter with herbs and vegetables in background'
+  }},
+  {id:'living',   ico:'🛋️', label:'Living',     prompts:{
+    scene:'modern living room with warm lighting, couch and plants',
+    style:'contemporary Scandinavian living room',
+    use:'elegantly displayed in a cozy living room setting',
+    context:'living room shelf with books and decorative items'
+  }},
+  {id:'dormitorio',ico:'🛏️',label:'Dormitorio',  prompts:{
+    scene:'cozy bedroom with soft warm lighting and neutral bedding',
+    style:'modern minimalist bedroom interior',
+    use:'placed on bedside table with warm ambient light',
+    context:'bedroom dresser with soft morning light coming through window'
+  }},
+  {id:'bano',     ico:'🚿', label:'Baño',        prompts:{
+    scene:'modern clean bathroom with white tiles and good lighting',
+    style:'spa-like minimalist bathroom',
+    use:'displayed on bathroom shelf with towels nearby',
+    context:'clean bathroom counter with plants and soft lighting'
+  }},
+  {id:'oficina',  ico:'💻', label:'Oficina',     prompts:{
+    scene:'clean home office with wooden desk and soft daylight',
+    style:'modern productive workspace',
+    use:'on a tidy desk with laptop and stationery',
+    context:'home office setup with plants and good lighting'
+  }},
+  {id:'deco',     ico:'🏺', label:'Decoración',  prompts:{
+    scene:'stylish home interior with neutral tones and natural textures',
+    style:'modern interior design showroom',
+    use:'displayed as centerpiece decoration in a styled interior',
+    context:'decorated shelf with books, plants and art objects'
+  }},
+  {id:'iluminacion',ico:'💡',label:'Iluminación', prompts:{
+    scene:'dimly lit cozy room with warm ambient light creating atmosphere',
+    style:'modern interior with mood lighting',
+    use:'turned on creating beautiful warm ambiance in a room',
+    context:'evening room scene with soft warm lighting and furniture'
+  }},
+  {id:'exterior', ico:'🌿', label:'Jardín',      prompts:{
+    scene:'beautiful garden terrace with green plants and natural light',
+    style:'modern outdoor living space',
+    use:'placed outdoors in a lush garden setting',
+    context:'outdoor terrace with plants flowers and natural elements'
+  }},
+  {id:'infantil', ico:'🧸', label:'Bebé/Niños',  prompts:{
+    scene:'cute pastel-colored nursery room with soft toys and warm light',
+    style:'modern children bedroom with playful elements',
+    use:'in a beautiful nursery room with stuffed animals nearby',
+    context:'kids room with colorful elements and soft lighting'
+  }},
+];
+
+// Escenas para cada tipo de foto generada
+const PHOTO_SCENES = [
+  {name:'En uso · ambiente natural',    sceneKey:'scene',   suffix:'product being used naturally in setting, hands interacting, lifestyle photography, professional'},
+  {name:'Estilo de vida · primer plano', sceneKey:'style',   suffix:'close-up lifestyle shot, product hero, beautiful composition, warm tones, high-end product photography'},
+  {name:'En contexto · decorativo',     sceneKey:'context', suffix:'product styled beautifully in interior setting, editorial photography, perfect composition'},
+  {name:'Acción · demostración',        sceneKey:'use',     suffix:'product in use action shot, dynamic composition, natural lighting, professional lifestyle photo'},
+  {name:'Ambiente · atmósfera',         sceneKey:'scene',   suffix:'atmospheric wide shot, product as part of beautiful interior scene, magazine quality photography'},
+];
+
+let selectedCat = null;
+let manualAmb = null;
+let pImg = null;
+let rendered = []; // infografías canvas
+let aiImages = []; // urls fotos IA
+
+/* ════════ INIT ════════ */
+window.addEventListener('DOMContentLoaded', () => {
+  buildCatGrid();
+});
+
+function buildCatGrid() {
+  const grid = document.getElementById('catGrid');
+  CATS.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn';
+    btn.dataset.id = c.id;
+    btn.innerHTML = `<span class="cat-ico">${c.ico}</span>${c.label}`;
+    btn.onclick = () => selectCat(c.id);
+    grid.appendChild(btn);
+  });
+}
+
+function selectCat(id) {
+  selectedCat = id;
+  manualAmb = null;
+  document.getElementById('selAmb').value = '';
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+  setSt('Categoría: ' + CATS.find(c=>c.id===id).label, '#2E7D32');
+}
+
+function setManualAmb(val) {
+  if (!val) { manualAmb = null; return; }
+  manualAmb = val;
+  selectedCat = null;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  setSt('Ambientación manual: ' + val, '#2E7D32');
+}
+
+/* ════════ UI HELPERS ════════ */
+function setSt(m, c) {
+  document.getElementById('stTxt').textContent = m;
+  document.getElementById('stDot').style.background = c || '#ddd';
+}
+function setProgress(p) {
+  const w = document.getElementById('prog');
+  const f = document.getElementById('progFill');
+  if (p <= 0) { w.classList.remove('show'); f.style.width='0%'; return; }
+  w.classList.add('show'); f.style.width = p + '%';
+}
+function toggleKey(id, el) {
+  const i = document.getElementById(id);
+  i.type = i.type === 'password' ? 'text' : 'password';
+  el.textContent = i.type === 'password' ? '👁' : '🙈';
+}
+function showTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (i===0&&tab==='ai')||(i===1&&tab==='inf')));
+  document.getElementById('sec-ai').classList.toggle('active', tab==='ai');
+  document.getElementById('sec-inf').classList.toggle('active', tab==='inf');
+}
+function loadImg(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const i = new Image();
+    i.onload = () => {
+      pImg = i;
+      const t = document.getElementById('thumb');
+      t.src = ev.target.result; t.style.display = 'block';
+      document.getElementById('utxt').textContent = '✓ Imagen cargada';
+      document.getElementById('upz').classList.add('ok');
+    };
+    i.src = ev.target.result;
+  };
+  r.readAsDataURL(f);
+}
+
+/* ════════ AI TEXT ════════ */
+async function gAI(field) {
+  const n = document.getElementById('fN').value.trim();
+  if (!n) { alert('Escribí el nombre del producto primero'); return; }
+  const key = document.getElementById('fKey').value.trim();
+  if (!key) { alert('Necesitás la API Key de Anthropic'); return; }
+  const cfg = {
+    frase: {btn:'bF',inp:'fF',prev:'pF', p:`Para el producto "${n}" en Mercado Libre Argentina, escribí UNA frase de venta impactante en español rioplatense, máximo 8 palabras. Solo la frase, sin comillas.`},
+    bens:  {btn:'bB',inp:'fB',prev:'pB', p:`Para "${n}" en Mercado Libre Argentina, escribí 4 beneficios. Formato: TÍTULO: descripción de max 7 palabras. Un beneficio por línea, sin numeración.`},
+    lug:   {btn:'bL',inp:'fL',prev:'pL', p:`Para "${n}", escribí 4 lugares de uso en el hogar, uno por línea, máximo 3 palabras. Solo los nombres.`}
+  };
+  const c = cfg[field];
+  const btn = document.getElementById(c.btn);
+  btn.classList.add('spin'); btn.textContent = '...';
+  setSt('Generando texto con IA...', '#FF6000');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},
+      body: JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:300,messages:[{role:'user',content:c.p}]})
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const txt = data.content.map(x=>x.text||'').join('').trim();
+    document.getElementById(c.inp).value = txt;
+    const prev = document.getElementById(c.prev);
+    prev.textContent = '✓ ' + txt; prev.classList.add('show');
+    setTimeout(() => prev.classList.remove('show'), 6000);
+    setSt('✓ Texto generado', '#2E7D32');
+    setTimeout(() => setSt('Listo para generar','#ddd'), 3000);
+  } catch(err) {
+    setSt('Error: ' + err.message, '#c00');
+  }
+  btn.classList.remove('spin'); btn.textContent = '✦ IA';
+}
+
+/* ════════ MAIN GENERATE ════════ */
+async function generateAll() {
+  const btn = document.getElementById('btnGen');
+  btn.disabled = true;
+  const d = getData();
+  document.getElementById('mTitle').textContent = 'Generando para: ' + d.nombre;
+
+  // Determinar categoría/ambientación
+  const cat = selectedCat ? CATS.find(c=>c.id===selectedCat) : getAutoCat(d.nombre);
+  const falKey = document.getElementById('fFal').value.trim();
+
+  // Paso 1: Fotos con IA (si hay key de fal.ai)
+  if (falKey) {
+    showTab('ai');
+    document.getElementById('aiInfoBox').style.display = 'none';
+    await generateAIPhotos(d, cat, falKey);
+  } else {
+    setSt('⚠️ Sin key de fal.ai — solo infografías', '#FF6000');
+  }
+
+  // Paso 2: Infografías
+  await generateInfografias(d);
+
+  setProgress(0);
+  setSt('✓ Todo generado · ' + d.nombre, '#2E7D32');
+  document.getElementById('mTitle').textContent = '✓ Imágenes listas · ' + d.nombre;
+  btn.disabled = false;
+}
+
+/* ════════ AUTO-DETECT CATEGORY ════════ */
+function getAutoCat(nombre) {
+  const n = nombre.toLowerCase();
+  if (/cocina|batidor|minipimer|licuadora|especier|cuchillo|sartén|olla|cafetera|tostadora|exprimidor/.test(n)) return CATS.find(c=>c.id==='cocina');
+  if (/velador|lámpara|colgante|luz|luminaria|foco|iluminación|aplique/.test(n)) return CATS.find(c=>c.id==='iluminacion');
+  if (/dormitorio|cama|almohada|sábana|edredón|colchón/.test(n)) return CATS.find(c=>c.id==='dormitorio');
+  if (/baño|toalla|jabonera|espejo baño|botiquin/.test(n)) return CATS.find(c=>c.id==='bano');
+  if (/escritorio|oficina|silla|organizador escritorio|lapicero/.test(n)) return CATS.find(c=>c.id==='oficina');
+  if (/jardín|maceta|planta|exterior|terraza|regarera/.test(n)) return CATS.find(c=>c.id==='exterior');
+  if (/bebé|bebe|niño|juguete|cuna|chupete/.test(n)) return CATS.find(c=>c.id==='infantil');
+  if (/cuadro|espejo|vaso|florero|colgante deco|porta/.test(n)) return CATS.find(c=>c.id==='deco');
+  return CATS.find(c=>c.id==='living'); // default
+}
+
+/* ════════ FAL.AI IMAGE GENERATION ════════ */
+async function generateAIPhotos(d, cat, falKey) {
+  const grid = document.getElementById('gridAI');
+  grid.innerHTML = '';
+  aiImages = [];
+
+  const imgBase64 = pImg ? getBase64() : null;
+
+  for (let i = 0; i < Math.min(5, PHOTO_SCENES.length); i++) {
+    setProgress(Math.round((i / 5) * 50));
+    setSt(`Generando foto ${i+1} de 5 con IA...`, '#FF6000');
+
+    // Loading card
+    const loadCard = document.createElement('div');
+    loadCard.className = 'ai-loading-card';
+    loadCard.innerHTML = `<div class="spinner"></div><p>Foto ${i+1}: ${PHOTO_SCENES[i].name}</p>`;
+    grid.appendChild(loadCard);
+
+    try {
+      const scene = PHOTO_SCENES[i];
+      const sceneDesc = cat.prompts[scene.sceneKey] || cat.prompts.scene;
+      const prompt = buildPrompt(d.nombre, sceneDesc, scene.suffix);
+
+      let url;
+      if (imgBase64) {
+        url = await falGenerateWithImage(falKey, prompt, imgBase64);
+      } else {
+        url = await falGenerateText(falKey, prompt);
+      }
+
+      if (url) {
+        aiImages.push({url, name: scene.name});
+        // Replace loading card with real image
+        const card = document.createElement('div');
+        card.className = 'ai-photo-card';
+        const img = document.createElement('img');
+        img.src = url; img.alt = scene.name;
+        const nm = document.createElement('div'); nm.className = 'card-name'; nm.textContent = (i+1) + '. ' + scene.name;
+        const dl = document.createElement('button'); dl.className = 'card-dl'; dl.textContent = '⬇ Descargar';
+        dl.onclick = () => downloadFromUrl(url, (i+1)+'-foto-ia.jpg');
+        card.appendChild(img); card.appendChild(nm); card.appendChild(dl);
+        grid.replaceChild(card, loadCard);
+      } else {
+        loadCard.innerHTML = `<p style="color:#e57373">Error generando foto ${i+1}</p>`;
+      }
+    } catch(err) {
+      loadCard.innerHTML = `<p style="color:#e57373;padding:16px;font-size:11px">Error: ${err.message}</p>`;
+    }
+    await sleep(500);
+  }
+}
+
+function buildPrompt(nombre, scene, suffix) {
+  return `Professional product photography of ${nombre}, ${scene}, ${suffix}, no text, no watermark, photorealistic, 4k, high quality, clean background composition`;
+}
+
+function getBase64() {
+  const cv = document.createElement('canvas');
+  cv.width = pImg.width; cv.height = pImg.height;
+  cv.getContext('2d').drawImage(pImg, 0, 0);
+  return cv.toDataURL('image/jpeg', 0.9).split(',')[1];
+}
+
+async function falGenerateWithImage(key, prompt, base64) {
+  // fal.ai flux with image-to-image
+  const res = await fetch('https://fal.run/fal-ai/flux/dev/image-to-image', {
+    method: 'POST',
+    headers: {'Authorization': 'Key ' + key, 'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      prompt: prompt,
+      image_url: 'data:image/jpeg;base64,' + base64,
+      strength: 0.75,
+      num_inference_steps: 28,
+      guidance_scale: 3.5,
+      image_size: 'square_hd',
+      num_images: 1
+    })
+  });
+  const data = await res.json();
+  if (data.detail || data.error) throw new Error(data.detail || data.error);
+  return data.images?.[0]?.url || null;
+}
+
+async function falGenerateText(key, prompt) {
+  // fal.ai flux text-to-image (fallback sin imagen)
+  const res = await fetch('https://fal.run/fal-ai/flux/schnell', {
+    method: 'POST',
+    headers: {'Authorization': 'Key ' + key, 'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      prompt: prompt,
+      image_size: 'square_hd',
+      num_inference_steps: 4,
+      num_images: 1
+    })
+  });
+  const data = await res.json();
+  if (data.detail || data.error) throw new Error(data.detail || data.error);
+  return data.images?.[0]?.url || null;
+}
+
+function downloadFromUrl(url, filename) {
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  a.target = '_blank';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+/* ════════ INFOGRAFÍAS ════════ */
+async function generateInfografias(d) {
+  rendered = [];
+  const grid = document.getElementById('gridInf');
+  grid.innerHTML = '';
+  const fns = [t1,t2,t3,t4,t5,t6,t7,t8,t9,t10,t11];
+  const names = ['Frase de venta','Beneficios clave','Lugares de uso','Características','Medidas','Packaging','Antes y Después','Por qué elegirnos','Confianza','Preguntas frecuentes','Llamada a la acción'];
+
+  for (let i = 0; i < fns.length; i++) {
+    setProgress(50 + Math.round((i / 11) * 50));
+    setSt(`Infografía ${i+1} de 11...`, '#FF6000');
+    await sleep(20);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    fns[i](cv.getContext('2d'), d);
+    rendered.push(cv);
+    const card = makeInfCard(cv, i, names[i]);
+    grid.appendChild(card);
+  }
+}
+
+function makeInfCard(cv, i, name) {
+  const card = document.createElement('div'); card.className = 'card';
+  const thumb = document.createElement('canvas');
+  thumb.className = 'card-canvas'; thumb.width = W; thumb.height = H;
+  thumb.getContext('2d').drawImage(cv, 0, 0);
+  const nm = document.createElement('div'); nm.className = 'card-name'; nm.textContent = (i+1)+'. '+name;
+  const dl = document.createElement('button'); dl.className = 'card-dl'; dl.textContent = '⬇ Descargar PNG';
+  dl.addEventListener('click', () => {
+    cv.toBlob(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url;
+      a.download = (i+1)+'-'+name.replace(/ /g,'_')+'.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }, 'image/png');
+  });
+  card.appendChild(thumb); card.appendChild(nm); card.appendChild(dl);
+  return card;
+}
+
+function dlAll() {
+  if (!rendered.length) { alert('Generá las imágenes primero'); return; }
+  rendered.forEach((cv, i) => setTimeout(() => {
+    cv.toBlob(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url;
+      a.download = (i+1)+'-infografia.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }, 'image/png');
+  }, i * 600));
+}
+
+function getData() {
+  return {
+    nombre: document.getElementById('fN').value || 'Mi Producto',
+    frase:  document.getElementById('fF').value || 'La mejor opción para tu hogar',
+    bens:   document.getElementById('fB').value.split('\n').filter(x=>x.trim()).slice(0,4),
+    lug:    document.getElementById('fL').value.split('\n').filter(x=>x.trim()).slice(0,4),
+    med:    document.getElementById('fM').value || '30cm x 15cm x 10cm',
+    mat:    document.getElementById('fMat').value || 'Alta calidad',
+    marca:  document.getElementById('fT').value || 'Mi Marca'
+  };
+}
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+/* ════════════════════════════════════════
+   CANVAS HELPERS
+════════════════════════════════════════ */
+const W=1200,H=1200;
+const BL='#003087',OR='#FF6000',YL='#FFD700',GR='#2E7D32';
+
+function bg(ctx,c){ctx.fillStyle=c;ctx.fillRect(0,0,W,H);}
+function bgG(ctx,c1,c2){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+function rr(ctx,x,y,w,h,r,fill,stroke,sw){
+  if(w<=0||h<=0)return;r=Math.min(r,w/2,h/2);
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=sw||3;ctx.stroke();}
+}
+function prod(ctx,x,y,w,h,rad){
+  if(rad){ctx.save();rr(ctx,x,y,w,h,rad);ctx.clip();}
+  if(!pImg){ctx.fillStyle='#eef0f8';ctx.fillRect(x,y,w,h);ctx.fillStyle='#b0bcd0';ctx.font=`600 ${Math.max(18,Math.round(w*.05))}px Nunito`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Tu producto aquí',x+w/2,y+h/2);ctx.textBaseline='alphabetic';}
+  else{const ar=pImg.width/pImg.height;let dw=w,dh=h;if(ar>w/h)dh=w/ar;else dw=h*ar;ctx.drawImage(pImg,x+(w-dw)/2,y+(h-dh)/2,dw,dh);}
+  if(rad)ctx.restore();
+}
+function sh(ctx,b,c,ox,oy){ctx.shadowBlur=b;ctx.shadowColor=c;ctx.shadowOffsetX=ox||0;ctx.shadowOffsetY=oy||0;}
+function noSh(ctx){ctx.shadowBlur=0;ctx.shadowColor='transparent';ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;}
+function mlBar(ctx,m){
+  ctx.fillStyle=BL;ctx.fillRect(0,H-88,W,88);
+  ctx.fillStyle=YL;ctx.fillRect(0,H-88,14,88);ctx.fillStyle=OR;ctx.fillRect(14,H-88,14,88);
+  ctx.fillStyle='#fff';ctx.font='800 24px Montserrat';ctx.textAlign='left';ctx.fillText(m.toUpperCase(),48,H-26);
+  ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='400 18px Nunito';ctx.textAlign='right';ctx.fillText('mercadolibre.com.ar',W-40,H-26);
+}
+function mlHead(ctx,t1,t2,y,fs){
+  fs=fs||76;ctx.font=`900 ${fs}px Montserrat`;ctx.textAlign='center';
+  const w1=ctx.measureText(t1).width,w2=t2?ctx.measureText(' '+t2).width:0;
+  const sx=W/2-(w1+w2)/2;
+  ctx.fillStyle=BL;ctx.fillText(t1,sx+w1/2,y);
+  if(t2){ctx.fillStyle=OR;ctx.fillText(' '+t2,sx+w1+w2/2,y);}
+  const lw=Math.min(w1+w2+100,1000);
+  const g=ctx.createLinearGradient(W/2-lw/2,0,W/2+lw/2,0);
+  g.addColorStop(0,BL);g.addColorStop(.5,OR);g.addColorStop(1,YL);
+  ctx.strokeStyle=g;ctx.lineWidth=7;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(W/2-lw/2,y+22);ctx.lineTo(W/2+lw/2,y+22);ctx.stroke();
+}
+function wrap(ctx,txt,cx,y,mw,lh,al){
+  ctx.textAlign=al||'center';
+  const words=(txt||'').split(' ');let line='',ly=y;
+  words.forEach(w=>{const t=line+(line?' ':'')+w;if(ctx.measureText(t).width>mw&&line){ctx.fillText(line,cx,ly);ly+=lh;line=w;}else line=t;});
+  if(line)ctx.fillText(line,cx,ly);return ly+lh;
+}
+
+/* ════════ TEMPLATES ════════ */
+function t1(ctx,d){
+  bgG(ctx,'#f6f8ff','#eef0fa');
+  prod(ctx,40,30,1120,820);
+  const ov=ctx.createLinearGradient(0,560,0,H-88);
+  ov.addColorStop(0,'rgba(246,248,255,0)');ov.addColorStop(.4,'rgba(246,248,255,.93)');ov.addColorStop(1,'rgba(246,248,255,1)');
+  ctx.fillStyle=ov;ctx.fillRect(0,560,W,H-560-88);
+  ctx.fillStyle=BL;ctx.font='900 82px Montserrat';
+  const fy=wrap(ctx,d.frase,W/2,860,1060,90,'center');
+  const lw=480;const g=ctx.createLinearGradient(W/2-lw/2,0,W/2+lw/2,0);g.addColorStop(0,BL);g.addColorStop(1,OR);
+  ctx.strokeStyle=g;ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(W/2-lw/2,fy-10);ctx.lineTo(W/2+lw/2,fy-10);ctx.stroke();
+  sh(ctx,20,'rgba(0,48,135,.18)');rr(ctx,W/2-260,fy+8,520,58,29,BL);noSh(ctx);
+  ctx.fillStyle='#fff';ctx.font='700 26px Nunito';ctx.textAlign='center';ctx.fillText(d.nombre,W/2,fy+44);
+  mlBar(ctx,d.marca);
+}
+function t2(ctx,d){
+  bg(ctx,'#fff');mlHead(ctx,'Beneficios','clave',90);
+  const bens=d.bens.length?d.bens:['RESISTENTE: Soporta el uso diario','FÁCIL LIMPIEZA: Lista en segundos','MODERNO: Diseño premium','DURABLE: Vida útil garantizada'];
+  const pal=[{bg:BL+'18',ac:BL},{bg:GR+'18',ac:GR},{bg:OR+'18',ac:OR},{bg:'#7B1FA218',ac:'#7B1FA2'}];
+  bens.slice(0,4).forEach((b,i)=>{
+    const col=i%2,row=Math.floor(i/2),x=24+col*588,y=128+row*490;
+    const p=pal[i];const parts=b.includes(':')?b.split(':'):[b,''];
+    const title=parts[0].trim(),desc=(parts[1]||d.nombre).trim();
+    sh(ctx,18,'rgba(0,0,0,.07)');rr(ctx,x,y,564,468,24,p.bg);noSh(ctx);
+    rr(ctx,x,y,564,468,24,null,p.ac+'50',2.5);
+    sh(ctx,24,p.ac+'55');rr(ctx,x+30,y+26,88,88,44,p.ac);noSh(ctx);
+    ctx.fillStyle='#fff';ctx.font='800 46px Montserrat';ctx.textAlign='center';ctx.fillText('✓',x+74,y+85);
+    ctx.fillStyle=p.ac;ctx.font='900 46px Montserrat';ctx.textAlign='left';ctx.fillText(title,x+28,y+174);
+    ctx.strokeStyle=p.ac+'30';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+28,y+194);ctx.lineTo(x+536,y+194);ctx.stroke();
+    ctx.fillStyle='#333';ctx.font='400 28px Nunito';wrap(ctx,desc,x+28,y+238,520,38,'left');
+    prod(ctx,x+340,y+280,200,170,12);
+  });
+  mlBar(ctx,d.marca);
+}
+function t3(ctx,d){
+  bgG(ctx,'#EEF2FF','#E8F5E9');mlHead(ctx,'Ideal para','diferentes usos',90);
+  const lug=d.lug.length?d.lug:['Cocina','Living','Oficina','Dormitorio'];
+  const cf=[{bg:'#DBEAFE',ac:BL},{bg:'#DCFCE7',ac:GR},{bg:'#FEF3C7',ac:'#D97706'},{bg:'#F3E8FF',ac:'#7B1FA2'}];
+  lug.slice(0,4).forEach((l,i)=>{
+    const col=i%2,row=Math.floor(i/2),x=20+col*590,y=128+row*490;
+    sh(ctx,18,'rgba(0,0,0,.08)');rr(ctx,x,y,570,468,24,cf[i].bg);noSh(ctx);
+    prod(ctx,x+12,y+12,546,340,16);
+    rr(ctx,x,y+362,570,106,0,cf[i].ac);
+    ctx.fillStyle='#fff';ctx.font='900 46px Montserrat';ctx.textAlign='center';ctx.fillText(l.toUpperCase(),x+285,y+430);
+  });
+  mlBar(ctx,d.marca);
+}
+function t4(ctx,d){
+  bg(ctx,'#fff');mlHead(ctx,'Destacadas','terminaciones',90);
+  [{lb:'Material',val:d.mat,ac:BL},{lb:'Diseño ergonómico',val:'Pensado para el usuario',ac:OR},{lb:'Alta durabilidad',val:'Larga vida útil',ac:GR}].forEach((det,i)=>{
+    const x=20+i*388,y=126;
+    sh(ctx,14,'rgba(0,0,0,.07)');rr(ctx,x,y,370,890,24,'#f7f9ff');noSh(ctx);
+    rr(ctx,x,y,370,890,24,null,det.ac+'45',3);
+    prod(ctx,x+10,y+10,350,580,16);
+    rr(ctx,x,y+600,370,290,0,det.ac);
+    ctx.fillStyle='#fff';ctx.font='800 34px Montserrat';ctx.textAlign='center';wrap(ctx,det.lb,x+185,y+664,348,44,'center');
+    ctx.font='400 24px Nunito';ctx.fillStyle='rgba(255,255,255,.85)';wrap(ctx,det.val,x+185,y+730,348,34,'center');
+  });
+  mlBar(ctx,d.marca);
+}
+function t5(ctx,d){
+  bg(ctx,'#fff');mlHead(ctx,'Medidas y','dimensiones',90);
+  prod(ctx,240,120,720,800);
+  const dims=d.med.split('x').map(s=>s.trim());
+  ctx.strokeStyle=BL;ctx.lineWidth=3;ctx.setLineDash([10,7]);ctx.beginPath();ctx.moveTo(190,135);ctx.lineTo(190,912);ctx.stroke();ctx.setLineDash([]);
+  [[190,135,1],[190,912,-1]].forEach(([x,y,dir])=>{ctx.fillStyle=BL;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-10,y+dir*26);ctx.lineTo(x+10,y+dir*26);ctx.closePath();ctx.fill();});
+  sh(ctx,14,BL+'44');rr(ctx,26,498,148,76,38,BL);noSh(ctx);
+  ctx.fillStyle='#fff';ctx.font='800 34px Montserrat';ctx.textAlign='center';ctx.fillText(dims[0]||'—',100,537);
+  ctx.fillStyle=BL;ctx.font='700 18px Nunito';ctx.fillText('ALTO',100,564);
+  ctx.strokeStyle=OR;ctx.lineWidth=3;ctx.setLineDash([10,7]);ctx.beginPath();ctx.moveTo(254,970);ctx.lineTo(956,970);ctx.stroke();ctx.setLineDash([]);
+  [[254,970,1],[956,970,-1]].forEach(([x,y,dir])=>{ctx.fillStyle=OR;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dir*26,y-10);ctx.lineTo(x+dir*26,y+10);ctx.closePath();ctx.fill();});
+  sh(ctx,14,OR+'44');rr(ctx,530,982,148,76,38,OR);noSh(ctx);
+  ctx.fillStyle='#fff';ctx.font='800 34px Montserrat';ctx.textAlign='center';ctx.fillText(dims[1]||'—',604,1021);
+  ctx.fillStyle=OR;ctx.font='700 18px Nunito';ctx.fillText('ANCHO',604,1048);
+  if(dims[2]){sh(ctx,14,GR+'44');rr(ctx,1026,498,148,76,38,GR);noSh(ctx);ctx.fillStyle='#fff';ctx.font='800 34px Montserrat';ctx.textAlign='center';ctx.fillText(dims[2],1100,537);}
+  ctx.fillStyle='#888';ctx.font='600 24px Nunito';ctx.textAlign='center';ctx.fillText('Dimensiones: '+d.med,W/2,H-100);
+  mlBar(ctx,d.marca);
+}
+function t6(ctx,d){
+  bg(ctx,'#fff');mlHead(ctx,'Packaging','seguro y confiable',90);
+  prod(ctx,330,130,540,660,16);
+  [{x:20,y:148,t:'Caja resistente',s:'Protege ante golpes',ic:'📦',ac:BL},{x:880,y:148,t:'Envío original',s:'Precintado de fábrica',ic:'✅',ac:GR},{x:880,y:510,t:'Protección interior',s:'Relleno de alta densidad',ic:'🛡',ac:OR},{x:20,y:510,t:'Listo para regalar',s:'Presentación impecable',ic:'🎁',ac:'#7B1FA2'}].forEach(p=>{
+    sh(ctx,16,'rgba(0,0,0,.08)');rr(ctx,p.x,p.y,280,248,20,p.ac+'12',p.ac+'45',2);noSh(ctx);
+    ctx.font='70px sans-serif';ctx.textAlign='center';ctx.fillText(p.ic,p.x+140,p.y+100);
+    ctx.fillStyle=p.ac;ctx.font='800 26px Montserrat';ctx.textAlign='center';wrap(ctx,p.t,p.x+140,p.y+142,264,34,'center');
+    ctx.fillStyle='#666';ctx.font='400 20px Nunito';wrap(ctx,p.s,p.x+140,p.y+186,264,28,'center');
+  });
+  sh(ctx,20,OR+'55');rr(ctx,80,840,1040,124,62,OR);noSh(ctx);
+  ctx.fillStyle='#fff';ctx.font='900 42px Montserrat';ctx.textAlign='center';ctx.fillText('Empaquetado con esmero ✓',W/2,920);
+  mlBar(ctx,d.marca);
+}
+function t7(ctx,d){
+  bgG(ctx,'#F8F9FA','#F0F4FA');
+  ctx.fillStyle=BL;ctx.font='900 82px Montserrat';ctx.textAlign='center';ctx.fillText('Antes y Después',W/2,96);
+  sh(ctx,16,'rgba(0,0,0,.08)');rr(ctx,16,118,560,982,24,'#FEE2E2');noSh(ctx);
+  rr(ctx,16,118,560,78,24,'#EF4444');
+  ctx.fillStyle='#fff';ctx.font='900 38px Montserrat';ctx.textAlign='center';ctx.fillText('ANTES',296,170);
+  ctx.font='96px sans-serif';ctx.fillText('😞',296,360);
+  ctx.fillStyle='#aaa';ctx.font='400 26px Nunito';ctx.fillText('Sin el producto...',296,430);
+  ['Más esfuerzo y tiempo','Resultados mediocres','Día a día difícil'].forEach((t,i)=>{ctx.fillStyle='#EF4444';ctx.font='700 28px Nunito';ctx.textAlign='center';ctx.fillText('✗  '+t,296,520+i*82);});
+  sh(ctx,16,'rgba(0,0,0,.08)');rr(ctx,624,118,560,982,24,'#DCFCE7');noSh(ctx);
+  rr(ctx,624,118,560,78,24,GR);
+  ctx.fillStyle='#fff';ctx.font='900 38px Montserrat';ctx.textAlign='center';ctx.fillText('DESPUÉS',904,170);
+  prod(ctx,644,208,520,580,16);
+  ['Resultados increíbles','Fácil y rápido de usar','Ahorrás tiempo y energía'].forEach((t,i)=>{ctx.fillStyle=GR;ctx.font='700 28px Nunito';ctx.textAlign='center';ctx.fillText('✓  '+t,904,834+i*78);});
+  mlBar(ctx,d.marca);
+}
+function t8(ctx,d){
+  bg(ctx,'#fff');mlHead(ctx,'¿Por qué','elegirnos?',90);
+  [{t:'CALIDAD VERIFICADA',d:'Control de calidad en cada producto que enviamos',c:BL},{t:'ENVÍO PROTEGIDO',d:'Llega en perfectas condiciones con packaging reforzado',c:GR},{t:'GARANTÍA REAL',d:'30 días de garantía con devolución sin preguntas',c:OR},{t:'SOPORTE INMEDIATO',d:'Respondemos todas tus consultas en menos de 1 hora',c:'#7B1FA2'}].forEach((it,i)=>{
+    const y=126+i*232;
+    sh(ctx,12,'rgba(0,0,0,.06)');rr(ctx,20,y,1160,206,22,it.c+'10');noSh(ctx);
+    rr(ctx,20,y,18,206,0,it.c);
+    sh(ctx,20,it.c+'66');rr(ctx,52,y+28,150,150,75,it.c);noSh(ctx);
+    ctx.fillStyle='#fff';ctx.font='900 64px Montserrat';ctx.textAlign='center';ctx.fillText('✓',127,y+124);
+    ctx.fillStyle=it.c;ctx.font='900 42px Montserrat';ctx.textAlign='left';ctx.fillText(it.t,228,y+68);
+    ctx.fillStyle='#444';ctx.font='400 28px Nunito';wrap(ctx,it.d,228,y+118,810,38,'left');
+    rr(ctx,990,y+62,172,82,41,'#fff','#ddd',2);
+    ctx.fillStyle='#bbb';ctx.font='700 20px Montserrat';ctx.textAlign='center';ctx.fillText('vs genérico',1076,y+110);
+  });
+  mlBar(ctx,d.marca);
+}
+function t9(ctx,d){
+  bgG(ctx,'#EEF2FF','#E8F5E9');mlHead(ctx,'Comprá con','total confianza',90);
+  [{ic:'🚚',t:'Envío a todo el país',s:'Rápido, seguro y con seguimiento'},{ic:'↩',t:'Devolución gratis',s:'30 días sin dar explicaciones'},{ic:'⭐',t:'Calidad garantizada',s:'Todos los productos verificados'},{ic:'💬',t:'Soporte inmediato',s:'Respondemos en menos de 1 hora'}].forEach((it,i)=>{
+    const col=i%2,row=Math.floor(i/2),x=16+col*592,y=128+row*480;
+    sh(ctx,18,'rgba(0,0,0,.09)');rr(ctx,x,y,576,458,24,'#ffffff');noSh(ctx);
+    ctx.font='100px sans-serif';ctx.textAlign='center';ctx.fillText(it.ic,x+288,y+148);
+    ctx.fillStyle=BL;ctx.font='900 40px Montserrat';ctx.textAlign='center';ctx.fillText(it.t,x+288,y+210);
+    ctx.strokeStyle=BL+'20';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+80,y+232);ctx.lineTo(x+496,y+232);ctx.stroke();
+    ctx.fillStyle='#555';ctx.font='400 26px Nunito';wrap(ctx,it.s,x+288,y+274,524,36,'center');
+    sh(ctx,12,GR+'44');rr(ctx,x+158,y+356,260,74,37,GR);noSh(ctx);
+    ctx.fillStyle='#fff';ctx.font='800 26px Montserrat';ctx.textAlign='center';ctx.fillText('Incluido ✓',x+288,y+400);
+  });
+  mlBar(ctx,d.marca);
+}
+function t10(ctx,d){
+  bg(ctx,'#fff');mlHead(ctx,'Preguntas','frecuentes',90);
+  [{q:'¿De qué material está fabricado?',a:d.mat},{q:'¿Cuáles son las medidas exactas?',a:d.med},{q:'¿El producto tiene garantía?',a:'Sí, 30 días con devolución sin costo'},{q:'¿Cómo viene el empaquetado?',a:'Caja reforzada con protección interior'}].forEach((f,i)=>{
+    const y=126+i*248;
+    sh(ctx,10,'rgba(0,0,0,.06)');rr(ctx,16,y,1168,218,20,'#F7F9FF');noSh(ctx);
+    rr(ctx,16,y,88,218,0,BL);
+    ctx.fillStyle='#fff';ctx.font='900 52px Montserrat';ctx.textAlign='center';ctx.fillText('?',60,y+136);
+    ctx.fillStyle=BL;ctx.font='800 32px Montserrat';ctx.textAlign='left';wrap(ctx,f.q,128,y+68,980,40,'left');
+    ctx.fillStyle='#555';ctx.font='400 26px Nunito';wrap(ctx,'→ '+f.a,128,y+130,980,36,'left');
+    sh(ctx,10,GR+'44');rr(ctx,1086,y+68,80,82,41,GR);noSh(ctx);
+    ctx.fillStyle='#fff';ctx.font='700 30px Montserrat';ctx.textAlign='center';ctx.fillText('✓',1126,y+118);
+  });
+  mlBar(ctx,d.marca);
+}
+function t11(ctx,d){
+  bg(ctx,BL);
+  ctx.fillStyle='rgba(255,255,255,0.04)';
+  for(let x=0;x<W;x+=60)for(let y=0;y<H;y+=60){ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();}
+  const gt=ctx.createLinearGradient(0,0,W,0);gt.addColorStop(0,OR);gt.addColorStop(1,YL);ctx.fillStyle=gt;ctx.fillRect(0,0,W,14);
+  prod(ctx,24,50,560,1042,20);
+  const rx=630;
+  ctx.fillStyle=YL;ctx.font='800 22px Montserrat';ctx.textAlign='left';ctx.fillText(d.marca.toUpperCase(),rx,108);
+  ctx.fillStyle='rgba(255,255,255,0.2)';ctx.fillRect(rx,118,520,3);
+  ctx.fillStyle='#fff';ctx.font='900 58px Montserrat';ctx.textAlign='left';
+  let ny=wrap(ctx,d.nombre,rx,192,524,66,'left');
+  ctx.fillStyle='rgba(255,255,255,.65)';ctx.font='400 28px Nunito';
+  let fy=wrap(ctx,d.frase,rx,ny+10,524,38,'left');
+  ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(rx,fy+10,520,2);
+  [[d.med,'Medidas'],[d.mat,'Material']].forEach(([v,k],i)=>{
+    const sy=fy+28+i*90;ctx.fillStyle=YL;ctx.font='700 20px Montserrat';ctx.textAlign='left';ctx.fillText(k.toUpperCase(),rx,sy);
+    ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='400 26px Nunito';wrap(ctx,v,rx,sy+32,520,32,'left');
+  });
+  const btny=fy+240;
+  sh(ctx,28,OR+'99');rr(ctx,rx,btny,520,100,50,OR);noSh(ctx);
+  ctx.fillStyle='#fff';ctx.font='900 36px Montserrat';ctx.textAlign='center';ctx.fillText('¡Agregalo al carrito!',rx+260,btny+64);
+  ['🚚  Envío a todo el país','✅  Garantía de 30 días','↩  Devolución sin costo'].forEach((t,i)=>{
+    rr(ctx,rx,btny+118+i*96,520,78,39,'rgba(255,255,255,.10)');
+    ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='600 26px Nunito';ctx.textAlign='center';ctx.fillText(t,rx+260,btny+164+i*96);
+  });
+}
+</script>
+</body>
+</html>
